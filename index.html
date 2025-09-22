@@ -3,45 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login</title>
+  <title>Bienvenido - Login</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="./styles/style.css">
+  <script src="./script/script.js" defer></script>
 </head>
-<body class="light-mode">
-
+<body data-page="login">
   <!-- HEADER -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
-    <span class="navbar-brand" id="pageTitle">Bienvenido - Login</span>
-    <div class="ms-auto d-flex align-items-center">
-      <div class="form-check form-switch text-light">
-        <input class="form-check-input" type="checkbox" id="darkModeSwitch">
-        <label class="form-check-label" for="darkModeSwitch" id="modeLabel">🌙 Modo oscuro</label>
-      </div>
+  <header class="navbar navbar-dark bg-dark px-3">
+    <span class="navbar-brand">Bienvenido - Login</span>
+    <div class="toggle-switch text-light">
+      <input type="checkbox" id="modeToggle" class="form-check-input">
+      <label for="modeToggle" id="modeLabel">🌙 Modo oscuro</label>
     </div>
-  </nav>
+  </header>
 
   <!-- MAIN -->
-  <main class="container d-flex flex-column justify-content-center align-items-center vh-100">
-    <h2 class="mb-4">Iniciar Sesión</h2>
-    <form id="loginForm" class="w-50">
+  <main class="container my-5">
+    <h2 class="text-center">Iniciar Sesión</h2>
+    <form id="loginForm" class="mx-auto">
       <div class="mb-3">
-        <label>Email</label>
+        <label for="loginEmail" class="form-label">Email</label>
         <input type="email" id="loginEmail" class="form-control" required>
       </div>
       <div class="mb-3">
-        <label>Contraseña</label>
+        <label for="loginPassword" class="form-label">Contraseña</label>
         <input type="password" id="loginPassword" class="form-control" required>
       </div>
       <button type="submit" class="btn btn-primary w-100">Entrar</button>
-      <p class="mt-3">¿No tienes cuenta? <a href="./pages/register.html">Regístrate</a></p>
     </form>
+    <p class="text-center mt-3">¿No tienes cuenta? <a href="./pages/register.html">Regístrate</a></p>
+
+    <!-- Panel debug -->
+    <div id="debug">
+      <h6>Usuarios registrados:</h6>
+      <ul id="userList" class="small"></ul>
+    </div>
   </main>
 
   <!-- FOOTER -->
-  <footer class="bg-dark text-light text-center py-3">
-    <p>© 2025 - Sistema Simple de Registro Desarrollado por The Wizard Joker</p>
+  <footer>
+    <p>© <span id="year"></span> Sistema Simple de Registro Desarrollado por The Wizard Joker.</p>
   </footer>
-
-  <script src="./script/script.js"></script>
 </body>
 </html>

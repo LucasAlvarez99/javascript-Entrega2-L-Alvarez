@@ -3,72 +3,83 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inicio</title>
+  <title>Bienvenido - Home</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../styles/style.css">
+  <script src="../script/script.js" defer></script>
 </head>
-<body class="light-mode">
-
+<body data-page="home">
   <!-- HEADER -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
-    <span class="navbar-brand" id="pageTitle">Bienvenido - Home</span>
-    <div class="ms-auto d-flex align-items-center">
-      <div class="form-check form-switch text-light me-3">
-        <input class="form-check-input" type="checkbox" id="darkModeSwitch">
-        <label class="form-check-label" for="darkModeSwitch" id="modeLabel">🌙 Modo oscuro</label>
+  <header class="navbar navbar-dark bg-dark px-3 d-flex justify-content-between">
+    <span class="navbar-brand">Home</span>
+    <div class="d-flex align-items-center gap-3">
+      <button id="logoutBtn" class="btn btn-danger btn-sm">Cerrar sesión</button>
+      <div class="toggle-switch text-light">
+        <input type="checkbox" id="modeToggle" class="form-check-input">
+        <label for="modeToggle" id="modeLabel">🌙 Modo oscuro</label>
       </div>
-      <button id="logoutBtn" class="btn btn-danger">Cerrar sesión</button>
     </div>
-  </nav>
+  </header>
 
   <!-- MAIN -->
-  <main class="container mt-4">
-    <h2>Productos</h2>
-    <div id="productList" class="row"></div>
-    <button class="btn btn-primary mt-4" data-bs-toggle="modal" data-bs-target="#productModal">Cargar Producto</button>
+  <main class="container my-5">
+    <h2 class="text-center">Showroom de Productos</h2>
+    <div id="productList" class="row g-3 mt-4"></div>
+
+    <!-- Botón de carga -->
+    <div class="text-center mt-4">
+      <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal">Agregar Producto</button>
+    </div>
   </main>
 
-  <!-- MODAL -->
+  <!-- Modal -->
   <div class="modal fade" id="productModal" tabindex="-1">
     <div class="modal-dialog">
-      <div class="modal-content p-3">
-        <h5>Cargar Producto</h5>
+      <div class="modal-content">
         <form id="productForm">
-          <div class="mb-2">
-            <label>Nombre</label>
-            <input type="text" id="prodName" class="form-control" required>
+          <div class="modal-header">
+            <h5 class="modal-title">Nuevo Producto</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
-          <div class="mb-2">
-            <label>Precio</label>
-            <input type="number" id="prodPrice" class="form-control" required>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Nombre</label>
+              <input type="text" id="prodName" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Precio</label>
+              <input type="number" id="prodPrice" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Descripción</label>
+              <textarea id="prodDesc" class="form-control" required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Foto</label>
+              <input type="file" id="prodImage" accept="image/*" class="form-control" required>
+              <img id="imagePreview" class="mt-2 img-fluid d-none" alt="preview">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Stock</label>
+              <select id="stockType" class="form-select" required>
+                <option value="cantidad">Cantidad</option>
+                <option value="pedido">A pedido</option>
+              </select>
+              <input type="number" id="stockValue" class="form-control mt-2" placeholder="Cantidad o días hábiles" required>
+            </div>
           </div>
-          <div class="mb-2">
-            <label>Descripción</label>
-            <textarea id="prodDesc" class="form-control" required></textarea>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-success">Guardar</button>
           </div>
-          <div class="mb-2">
-            <label>Foto (URL)</label>
-            <input type="url" id="prodImg" class="form-control" required>
-          </div>
-          <div class="mb-2">
-            <label>Stock</label>
-            <select id="prodStock" class="form-select">
-              <option value="Cantidad">Cantidad</option>
-              <option value="A pedido">A pedido</option>
-            </select>
-          </div>
-          <button type="submit" class="btn btn-success mt-2">Guardar</button>
         </form>
       </div>
     </div>
   </div>
 
   <!-- FOOTER -->
-  <footer class="bg-dark text-light text-center py-3 mt-5">
-    <p>© 2025 - Sistema Simple de Registro Desarrollado por The Wizard Joker</p>
+  <footer>
+    <p>© <span id="year"></span> Sistema Simple de Registro Desarrollado por The Wizard Joker.</p>
   </footer>
-
-  <script src="../script/script.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

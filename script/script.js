@@ -1,136 +1,197 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const pageTitle = document.getElementById("pageTitle");
-  const modeSwitch = document.getElementById("darkModeSwitch");
-  const modeLabel = document.getElementById("modeLabel");
-  const logoutBtn = document.getElementById("logoutBtn");
-
-  // Cambiar título según la página
-  if (pageTitle) {
-    if (window.location.pathname.includes("index.html")) pageTitle.textContent = "Bienvenido - Login";
-    if (window.location.pathname.includes("register.html")) pageTitle.textContent = "Bienvenido - Registro";
-    if (window.location.pathname.includes("home.html")) {
-      pageTitle.textContent = "Bienvenido - Home";
-      logoutBtn.classList.remove("d-none"); // Mostrar logout solo en home
-    }
-  }
-
-  // ==================
-  // Toggle claro/oscuro
-  // ==================
-  if (modeSwitch) {
-    // Cargar preferencia guardada
-    if (localStorage.getItem("theme") === "dark") {
-      document.body.classList.add("dark-mode");
-      modeSwitch.checked = true;
+document.addEventListener('DOMContentLoaded', function () {
+  // Modo oscuro toggle
+  const modeToggle = document.getElementById('modeToggle');
+  const modeLabel = document.getElementById('modeLabel');
+  if (modeToggle && modeLabel) {
+    // Estado inicial
+    if (localStorage.getItem('darkMode') === 'true') {
+      document.body.classList.add('dark-mode');
+      modeToggle.checked = true;
+      modeLabel.textContent = "🌙 Modo oscuro";
+    } else {
       modeLabel.textContent = "☀️ Modo claro";
     }
-
-    modeSwitch.addEventListener("change", () => {
-      if (modeSwitch.checked) {
-        document.body.classList.add("dark-mode");
-        modeLabel.textContent = "☀️ Modo claro";
-        localStorage.setItem("theme", "dark");
-      } else {
-        document.body.classList.remove("dark-mode");
-        modeLabel.textContent = "🌙 Modo oscuro";
-        localStorage.setItem("theme", "light");
-      }
+    modeToggle.addEventListener('change', function () {
+      document.body.classList.toggle('dark-mode', modeToggle.checked);
+      localStorage.setItem('darkMode', modeToggle.checked);
+      modeLabel.textContent = modeToggle.checked ? "🌙 Modo oscuro" : "☀️ Modo claro";
     });
   }
 
-  // ==================
-  // Cerrar sesión
-  // ==================
+  // Año en el footer
+  const yearSpan = document.getElementById('year');
+  if (yearSpan) {
+    yearSpan.textContent = new Date().getFullYear();
+  }
+
+  // Logout 
+  const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
-    logoutBtn.addEventListener("click", () => {
-      alert("Sesión cerrada");
-      window.location.href = "../index.html";
+    logoutBtn.addEventListener('click', function () {
+      localStorage.removeItem('loggedUser');
+      window.location.href = '../index.html';
     });
   }
 
-  // ==================
-  // Registro
-  // ==================
-  const registerForm = document.getElementById("registerForm");
-  if (registerForm) {
-    registerForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const name = document.getElementById("regName").value;
-      const email = document.getElementById("regEmail").value;
-      const pass = document.getElementById("regPassword").value;
-
-      localStorage.setItem("user", JSON.stringify({ name, email, pass }));
-      alert("Registro exitoso");
-      window.location.href = "../index.html";
-    });
-  }
-
-  // ==================
   // Login
-  // ==================
-  const loginForm = document.getElementById("loginForm");
+  const loginForm = document.getElementById('loginForm');
   if (loginForm) {
-    loginForm.addEventListener("submit", e => {
+    loginForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      const email = document.getElementById("loginEmail").value;
-      const pass = document.getElementById("loginPassword").value;
-      const user = JSON.parse(localStorage.getItem("user"));
-
-      if (user && user.email === email && user.pass === pass) {
-        alert("Bienvenido " + user.name);
-        window.location.href = "./pages/home.html";
+      const email = document.getElementById('loginEmail').value;
+      const pass = document.getElementById('loginPassword').value;
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const user = users.find(u => u.email === email && u.password === pass);
+      if (user) {
+        localStorage.setItem('loggedUser', JSON.stringify(user));
+        window.location.href = './pages/home.html';
       } else {
-        alert("Credenciales incorrectas");
+        alert('Usuario o contraseña incorrectos');
       }
     });
-  }
 
-  // ==================
-  // Cargar productos
-  // ==================
-  const productForm = document.getElementById("productForm");
-  const productList = document.getElementById("productList");
-
-  function renderProducts() {
-    const products = JSON.parse(localStorage.getItem("products")) || [];
-    if (productList) {
-      productList.innerHTML = "";
-      products.forEach((p, i) => {
-        const card = `
-          <div class="col-md-4">
-            <div class="card">
-              <img src="${p.img}" class="card-img-top" alt="producto">
-              <div class="card-body">
-                <h5>${p.name}</h5>
-                <p>${p.desc}</p>
-                <p><strong>$${p.price}</strong></p>
-                <p>Stock: ${p.stock}</p>
-              </div>
-            </div>
-          </div>`;
-        productList.innerHTML += card;
-      });
+    // Mostrar usuarios registrados (debug)
+    const userList = document.getElementById('userList');
+    if (userList) {
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      userList.innerHTML = users.map(u => `<li>${u.email} / ${u.password}</li>`).join('');
     }
   }
 
-  if (productForm) {
-    productForm.addEventListener("submit", e => {
+  // Registro
+  const registerForm = document.getElementById('registerForm');
+  if (registerForm) {
+    registerForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      const name = document.getElementById("prodName").value;
-      const price = document.getElementById("prodPrice").value;
-      const desc = document.getElementById("prodDesc").value;
-      const img = document.getElementById("prodImg").value;
-      const stock = document.getElementById("prodStock").value;
+      const name = document.getElementById('regName').value;
+      const email = document.getElementById('regEmail').value;
+      const pass = document.getElementById('regPassword').value;
+      const pass2 = document.getElementById('regPassword2').value;
+      if (pass !== pass2) {
+        alert('Las contraseñas no coinciden');
+        return;
+      }
+      let users = JSON.parse(localStorage.getItem('users') || '[]');
+      if (users.some(u => u.email === email)) {
+        alert('El email ya está registrado');
+        return;
+      }
+      users.push({ name, email, password: pass });
+      localStorage.setItem('users', JSON.stringify(users));
+      alert('Registro exitoso. Ahora puedes iniciar sesión.');
+      window.location.href = '../index.html';
+    });
+  }
 
-      const products = JSON.parse(localStorage.getItem("products")) || [];
-      products.push({ name, price, desc, img, stock });
-      localStorage.setItem("products", JSON.stringify(products));
+  // Productos (home)
+  const productForm = document.getElementById('productForm');
+  const productList = document.getElementById('productList');
+  if (productForm && productList) {
+    // Previsualización de imagen
+    const prodImage = document.getElementById('prodImage');
+    const imagePreview = document.getElementById('imagePreview');
+    if (prodImage && imagePreview) {
+      prodImage.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            imagePreview.src = ev.target.result;
+            imagePreview.classList.remove('d-none');
+          };
+          reader.readAsDataURL(file);
+        } else {
+          imagePreview.classList.add('d-none');
+        }
+      });
+    }
 
-      renderProducts();
-      e.target.reset();
-      alert("Producto agregado!");
+    // Stock: cambia placeholder según selección
+    const stockType = document.getElementById('stockType');
+    const stockValue = document.getElementById('stockValue');
+    if (stockType && stockValue) {
+      stockType.addEventListener('change', function () {
+        if (stockType.value === 'cantidad') {
+          stockValue.placeholder = 'Cantidad';
+        } else {
+          stockValue.placeholder = 'Días hábiles de fabricación';
+        }
+      });
+      stockType.dispatchEvent(new Event('change'));
+    }
+
+    // Guardar producto
+    productForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('prodName').value;
+      const price = document.getElementById('prodPrice').value;
+      const desc = document.getElementById('prodDesc').value;
+      const stockTypeVal = stockType.value;
+      const stockVal = stockValue.value;
+      let imgData = '';
+      if (prodImage && prodImage.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          imgData = ev.target.result;
+          saveProduct();
+        };
+        reader.readAsDataURL(prodImage.files[0]);
+      } else {
+        saveProduct();
+      }
+
+      function saveProduct() {
+        let products = JSON.parse(localStorage.getItem('products') || '[]');
+        products.push({
+          name,
+          price,
+          desc,
+          stockType: stockTypeVal,
+          stockValue: stockVal,
+          img: imgData
+        });
+        localStorage.setItem('products', JSON.stringify(products));
+        productForm.reset();
+        if (imagePreview) imagePreview.classList.add('d-none');
+        showProducts();
+        // Cerrar modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('productModal'));
+        if (modal) modal.hide();
+      }
     });
 
-    renderProducts();
+    // Eliminar producto
+    productList.addEventListener('click', function (e) {
+      if (e.target.classList.contains('btn-delete-product')) {
+        const idx = e.target.getAttribute('data-idx');
+        let products = JSON.parse(localStorage.getItem('products') || '[]');
+        products.splice(idx, 1);
+        localStorage.setItem('products', JSON.stringify(products));
+        showProducts();
+      }
+    });
+
+    // Mostrar productos
+    function showProducts() {
+      let products = JSON.parse(localStorage.getItem('products') || '[]');
+      productList.innerHTML = products.map((prod, idx) => `
+        <div class="col-md-4">
+          <div class="card h-100">
+            ${prod.img ? `<img src="${prod.img}" class="card-img-top" alt="foto">` : ''}
+            <div class="card-body">
+              <h5 class="card-title">${prod.name}</h5>
+              <p class="card-text">${prod.desc}</p>
+              <p class="card-text"><strong>Precio:</strong> $${prod.price}</p>
+              <p class="card-text">
+                <strong>Stock:</strong> 
+                ${prod.stockType === 'cantidad' ? prod.stockValue + ' unidades' : prod.stockValue + ' días hábiles'}
+              </p>
+              <button class="btn btn-danger btn-sm btn-delete-product mt-2" data-idx="${idx}">Eliminar</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    showProducts();
   }
 });
