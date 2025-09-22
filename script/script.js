@@ -1,23 +1,30 @@
 document.addEventListener('DOMContentLoaded', function () {
   // Modo oscuro toggle
-  const modeToggle = document.getElementById('modeToggle');
-  const modeLabel = document.getElementById('modeLabel');
-  if (modeToggle && modeLabel) {
-    // Estado inicial
-    if (localStorage.getItem('darkMode') === 'true') {
-      document.body.classList.add('dark-mode');
-      modeToggle.checked = true;
-      modeLabel.textContent = "🌙 Modo oscuro";
-    } else {
-      modeLabel.textContent = "☀️ Modo claro";
-    }
-    modeToggle.addEventListener('change', function () {
-      document.body.classList.toggle('dark-mode', modeToggle.checked);
-      localStorage.setItem('darkMode', modeToggle.checked);
-      modeLabel.textContent = modeToggle.checked ? "🌙 Modo oscuro" : "☀️ Modo claro";
-    });
-  }
+  const toggle = document.getElementById("modeToggle");
+const label = document.getElementById("modeLabel");
+const body = document.body;
 
+// Cargar estado guardado
+if (localStorage.getItem("theme") === "dark") {
+  body.classList.add("dark-mode");
+  toggle.checked = true;
+  label.textContent = "🌙 Modo oscuro";
+} else {
+  label.textContent = "☀️ Modo claro";
+}
+
+// Evento de cambio
+toggle.addEventListener("change", () => {
+  if (toggle.checked) {
+    body.classList.add("dark-mode");
+    localStorage.setItem("theme", "dark");
+    label.textContent = "🌙 Modo oscuro";
+  } else {
+    body.classList.remove("dark-mode");
+    localStorage.setItem("theme", "light");
+    label.textContent = "☀️ Modo claro";
+  }
+});
   // Año en el footer
   const yearSpan = document.getElementById('year');
   if (yearSpan) {
